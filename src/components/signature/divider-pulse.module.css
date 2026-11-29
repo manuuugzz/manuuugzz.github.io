@@ -1,0 +1,94 @@
+.divider {
+  display: flex;
+  align-items: center;
+  height: 1rem;
+}
+
+.center {
+  display: inline-flex;
+  padding-inline: 0.5rem;
+}
+
+.side {
+  position: relative;
+  flex: 1 1 0%;
+  height: 9px;
+  overflow: hidden; /* nada de la animación asoma más allá de la línea */
+}
+
+/* Línea base: 1 px. */
+.base {
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  height: 1px;
+  transform: translateY(-50%);
+  background: var(--line);
+}
+
+/* Respiración: junto al anillo la línea engorda y se ilumina, y se difumina hacia los extremos. */
+.breathe {
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  height: 2px;
+  background: linear-gradient(var(--dir), var(--glow), transparent 70%);
+  animation: breathe 4s ease-in-out infinite alternate;
+}
+
+@keyframes breathe {
+  from {
+    transform: translateY(-50%) scaleY(0.5);
+    opacity: 0.15;
+  }
+
+  to {
+    transform: translateY(-50%) scaleY(1);
+    opacity: 1;
+  }
+}
+
+/* Pulso: cada 5 s sale del anillo un destello que recorre la línea, frena y se apaga. */
+.pulse {
+  position: absolute;
+  top: 50%;
+  width: 35%;
+  height: 2px;
+  background: linear-gradient(to right, transparent, var(--glow), transparent);
+  opacity: 0;
+}
+
+.pulseRight {
+  left: 0;
+  animation: pulse-right 5s linear infinite;
+}
+
+.pulseLeft {
+  right: 0;
+  animation: pulse-left 5s linear infinite;
+}
+
+/* Frenada progresiva con puntos a mano (timing lineal) y fundido al final.
+   185 % de su ancho (35 %) = su borde llega justo al final de la línea (0,35 × 2,85 ≈ 1). */
+@keyframes pulse-right {
+  0% { transform: translate(-60%, -50%); opacity: 0; }
+  8% { transform: translate(20%, -50%); opacity: 1; }
+  25% { transform: translate(95%, -50%); opacity: 0.9; }
+  45% { transform: translate(150%, -50%); opacity: 0.5; }
+  60%, 100% { transform: translate(185%, -50%); opacity: 0; }
+}
+
+@keyframes pulse-left {
+  0% { transform: translate(60%, -50%); opacity: 0; }
+  8% { transform: translate(-20%, -50%); opacity: 1; }
+  25% { transform: translate(-95%, -50%); opacity: 0.9; }
+  45% { transform: translate(-150%, -50%); opacity: 0.5; }
+  60%, 100% { transform: translate(-185%, -50%); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .breathe,
+  .pulse {
+    animation: none;
+  }
+}

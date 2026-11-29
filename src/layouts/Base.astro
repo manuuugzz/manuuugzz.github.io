@@ -1,0 +1,74 @@
+---
+import '@/styles/global.css';
+import DividerPulse from '@/components/signature/DividerPulse';
+
+interface Props {
+    title?: string;
+    description?: string;
+}
+const {
+    title = 'MANUGZ · Fitness y disciplina',
+    description = 'No buscamos ser mejores que nadie. Buscamos ser mejores que ayer. Entrenamiento, disciplina y progreso.',
+} = Astro.props;
+const base = import.meta.env.BASE_URL;
+---
+
+<!doctype html>
+<html lang="es">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="description" content={description} />
+        <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
+        <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+        <title>{title}</title>
+        <style>
+            /* Cabecera y pie: a todo el ancho (más anchos que el main) y de cristal translúcido */
+            .bar {
+                width: 100%;
+                padding-inline: 1.25rem;
+                background: var(--brand-surface);
+                -webkit-backdrop-filter: blur(8px);
+                backdrop-filter: blur(8px);
+            }
+            @media (min-width: 640px) {
+                .bar {
+                    padding-inline: 2rem;
+                }
+            }
+            @media (min-width: 1024px) {
+                .bar {
+                    padding-inline: 3rem;
+                }
+            }
+            header {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding-block: 1.1rem;
+                border-bottom: 1px solid var(--brand-border);
+            }
+            .brand {
+                font-weight: 800;
+                letter-spacing: 0.04em;
+                text-decoration: none;
+            }
+            footer {
+                padding-block: 1.75rem;
+                border-top: 1px solid var(--brand-border);
+            }
+        </style>
+    </head>
+    <body>
+        <header class="bar">
+            <a class="brand" href={base}>MANUGZ</a>
+        </header>
+        <main class="wrap">
+            <slot />
+        </main>
+        <footer class="bar">
+            <!-- Firma de Jorge: el anillo en el filete del pie, en el color de la marca -->
+            <DividerPulse lineColor="var(--brand-border)" />
+        </footer>
+    </body>
+</html>

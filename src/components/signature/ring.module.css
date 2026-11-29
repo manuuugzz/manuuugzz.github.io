@@ -1,0 +1,29 @@
+.ring {
+  position: relative;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.svg {
+  display: block;
+}
+
+/* Sombra que gira sobre el trazo. Duración y repeticiones por variables CSS. */
+.shadow {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  animation: ring-spin var(--ring-duration, 3s) linear var(--ring-iterations, infinite);
+}
+
+@keyframes ring-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shadow {
+    animation: none;
+  }
+}
