@@ -7,7 +7,7 @@ interface Props {
     description?: string;
 }
 const {
-    title = 'MANUGZ · Fitness y disciplina',
+    title = 'MANUGZ',
     description = 'No buscamos ser mejores que nadie. Buscamos ser mejores que ayer. Entrenamiento, disciplina y progreso.',
 } = Astro.props;
 const base = import.meta.env.BASE_URL;
@@ -19,7 +19,10 @@ const base = import.meta.env.BASE_URL;
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="description" content={description} />
-        <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
+        <!-- Iconos con su foto en círculo (scripts/gen-favicons.mjs) -->
+        <link rel="icon" href={`${base}favicon-32.png`} sizes="32x32" type="image/png" />
+        <link rel="icon" href={`${base}icon-192.png`} sizes="192x192" type="image/png" />
+        <link rel="apple-touch-icon" href={`${base}apple-touch-icon.png`} />
         <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
         <title>{title}</title>
         <style>
