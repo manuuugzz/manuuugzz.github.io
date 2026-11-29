@@ -1,0 +1,110 @@
+---
+/**
+ * Vídeo de YouTube "ligero": se muestra la miniatura y el reproductor solo se carga al pulsar
+ * (más rápido y sin cookies de YouTube hasta entonces: usa youtube-nocookie.com).
+ */
+import { formatCount } from '@/lib/stats';
+
+interface Props {
+    id: string;
+    title: string;
+    views: number;
+}
+const { id, title, views } = Astro.props;
+---
+
+<article class="video">
+    <button type="button" class="frame" data-video={id} aria-label={`Reproducir: ${title}`}>
+        <img src={`https://i.ytimg.com/vi/${id}/maxresdefault.jpg`} alt="" width="1280" height="720" loading="lazy" decoding="async" />
+        <span class="badge">YouTube</span>
+        <span class="play" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
+        </span>
+    </button>
+    <h3>{title}</h3>
+    <p class="views">{formatCount(views)} visualizaciones</p>
+</article>
+
+<script>
+    // Al pulsar, se cambia la miniatura por el reproductor (con reproducción automática).
+    document.querySelectorAll<HTMLButtonElement>('button[data-video]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const iframe = document.createElement('iframe');
+            iframe.src = `https://www.youtube-nocookie.com/embed/${btn.dataset.video}?autoplay=1&rel=0`;
+            iframe.title = btn.getAttribute('aria-label')?.replace('Reproducir: ', '') ?? 'Vídeo de YouTube';
+            iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+            iframe.allowFullscreen = true;
+            iframe.className = 'player';
+            btn.replaceWith(iframe);
+        });
+    });
+</script>
+
+<style>
+    .frame,
+    :global(.player) {
+        position: relative;
+        display: block;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        overflow: hidden;
+        border: 0;
+        border-radius: 18px;
+        background: var(--brand-surface);
+        padding: 0;
+        cursor: pointer;
+    }
+    img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.5s;
+    }
+    .frame:hover img {
+        transform: scale(1.03);
+    }
+    .badge {
+        position: absolute;
+        top: 0.75rem;
+        left: 0.75rem;
+        border-radius: 999px;
+        background: rgb(0 0 0 / 0.65);
+        color: #fff;
+        padding: 0.2rem 0.6rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+    .play {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        margin: auto;
+        width: 4rem;
+        height: 4rem;
+        border-radius: 999px;
+        background: rgb(0 0 0 / 0.55);
+        color: #fff;
+        -webkit-backdrop-filter: blur(4px);
+        backdrop-filter: blur(4px);
+        transition: background 0.3s;
+    }
+    .frame:hover .play {
+        background: var(--brand-accent);
+    }
+    .play svg {
+        width: 1.6rem;
+        height: 1.6rem;
+        margin-left: 0.2rem;
+    }
+    h3 {
+        margin: 0.9rem 0 0.2rem;
+        font-size: 1.05rem;
+        line-height: 1.35;
+    }
+    .views {
+        margin: 0;
+        color: var(--brand-muted);
+        font-size: 0.85rem;
+    }
+</style>

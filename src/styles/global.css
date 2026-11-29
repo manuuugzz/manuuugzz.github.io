@@ -21,6 +21,7 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth; /* desplazamiento suave al pulsar una sección del menú */
 }
 
 /* Pie siempre abajo: el cuerpo ocupa al menos toda la pantalla y el main crece para llenarla. */

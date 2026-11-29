@@ -2,42 +2,75 @@
 import { Image } from 'astro:assets';
 import Base from '@/layouts/Base.astro';
 import SocialIcon from '@/components/SocialIcon.astro';
+import VideoCard from '@/components/VideoCard.astro';
 import photo from '@/assets/manu.jpg';
+import { SOCIALS, CONTACT_EMAIL, type SocialId } from '@/data/socials';
+import { getStats, formatCount } from '@/lib/stats';
 
-/** Portada PROVISIONAL (fase 5): para comprobar que la web se publica. El diseño definitivo llega en la fase 4. */
-const socials = [
-    { id: 'tiktok', name: 'TikTok', href: 'https://www.tiktok.com/@manuuugzz' },
-    { id: 'youtube', name: 'YouTube', href: 'https://www.youtube.com/@manuugzz' },
-    { id: 'instagram', name: 'Instagram', href: 'https://www.instagram.com/manugz_fitt/' },
-] as const;
+const stats = await getStats();
+/** TikTok primero: es su red más fuerte. */
+const order: SocialId[] = ['tiktok', 'instagram', 'youtube'];
 ---
 
 <Base>
-    <section class="hero">
+    <!-- Inicio -->
+    <section class="hero" id="inicio">
         <div class="text">
-            <p class="handle">@manuuugzz</p>
-            <h1>No buscamos ser mejores que nadie. Buscamos ser mejores que ayer.</h1>
-            <ul class="socials">
+            <p class="handle">{SOCIALS.tiktok.handle}</p>
+            <h1>No buscamos ser mejores que nadie, buscamos ser mejores que ayer</h1>
+            <ul class="stats">
                 {
-                    socials.map((s) => (
+                    order.map((id) => (
                         <li>
-                            <a href={s.href} target="_blank" rel="noopener noreferrer">
-                                <SocialIcon name={s.id} />
-                                {s.name}
+                            <a href={SOCIALS[id].href} target="_blank" rel="noopener noreferrer">
+                                <strong>{formatCount(stats.followers[id])}</strong>
+                                <span>
+                                    <SocialIcon name={id} size={14} />
+                                    {SOCIALS[id].name}
+                                </span>
                             </a>
                         </li>
                     ))
                 }
             </ul>
-            <p class="contact">
-                Colaboraciones: <a href="mailto:manu.gf.contact@gmail.com">manu.gf.contact@gmail.com</a>
-            </p>
         </div>
         <Image src={photo} alt="Manu entrenando, de espaldas frente al espejo" widths={[400, 700, 1000]} sizes="(min-width: 900px) 40vw, 100vw" class="photo" loading="eager" />
+    </section>
+
+    <!-- Contenido -->
+    <section class="block" id="contenido">
+        <p class="eyebrow">Contenido</p>
+        <h2>Entrenamiento, disciplina y progreso</h2>
+        <div class="videos">
+            {stats.videos.map((v) => <VideoCard {...v} />)}
+        </div>
+    </section>
+
+    <!-- Contacto -->
+    <section class="block" id="contacto">
+        <div class="collab">
+            <div class="collab-main">
+                <p class="eyebrow">Contacto</p>
+                <h2 class="h2-sm">Abierto a colaboraciones</h2>
+                <p class="place">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
+                        ><path d="M20 10c0 4.99-5.54 10.19-7.4 11.79a1 1 0 0 1-1.2 0C9.54 20.19 4 14.99 4 10a8 8 0 0 1 16 0" /><circle cx="12" cy="10" r="3" /></svg
+                    >
+                    Pontevedra, Galicia
+                </p>
+                <a class="cta" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+            </div>
+            <!-- Cifras: debajo en móvil; en escritorio, a la derecha separadas por una línea -->
+            <ul class="figures">
+                <li><strong>{formatCount(stats.totalFollowers)}</strong><span>seguidores en total</span></li>
+                <li><strong>{formatCount(stats.tiktokLikes)}</strong><span>«me gusta» en TikTok</span></li>
+            </ul>
+        </div>
     </section>
 </Base>
 
 <style>
+    /* ---------- Inicio ---------- */
     .hero {
         display: grid;
         gap: 2.5rem;
@@ -75,33 +108,148 @@ const socials = [
         line-height: 1.02;
         letter-spacing: -0.03em;
     }
-    .socials {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.6rem;
+    .stats {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1rem;
+        max-width: 28rem;
         margin: 2.5rem 0 0;
         padding: 0;
         list-style: none;
     }
-    .socials a {
+    .stats a {
+        display: grid;
+        gap: 0.15rem;
+        border-top: 1px solid var(--brand-border);
+        padding-top: 0.75rem;
+        text-decoration: none;
+    }
+    .stats strong {
+        font-size: clamp(1.3rem, 4vw, 1.75rem);
+        font-weight: 800;
+        letter-spacing: -0.02em;
+    }
+    .stats span {
         display: inline-flex;
         align-items: center;
-        gap: 0.55rem;
-        border: 1px solid var(--brand-border);
-        border-radius: 999px;
-        background: var(--brand-surface);
-        padding: 0.55rem 1.1rem;
-        font-size: 0.9rem;
-        font-weight: 600;
-        text-decoration: none;
-        transition: border-color 0.3s;
+        gap: 0.35rem;
+        color: var(--brand-muted);
+        font-size: 0.8rem;
     }
-    .socials a:hover {
-        border-color: var(--brand-accent);
+    .stats a:hover strong {
+        color: var(--brand-accent);
     }
-    .contact {
-        margin: 2rem 0 0;
+
+    /* ---------- Secciones ---------- */
+    .block {
+        padding-block: clamp(3rem, 10vh, 6rem);
+        /* Que el título no quede bajo la cabecera fija al saltar desde el menú */
+        scroll-margin-top: 4.5rem;
+    }
+    .eyebrow {
+        margin: 0 0 0.5rem;
+        color: var(--brand-accent);
+        font-size: 0.85rem;
+        font-weight: 700;
+    }
+    h2 {
+        max-width: 20ch;
+        margin: 0 0 2rem;
+        font-size: clamp(1.9rem, 5vw, 3.25rem);
+        font-weight: 800;
+        line-height: 1.05;
+        letter-spacing: -0.03em;
+    }
+    .videos {
+        display: grid;
+        gap: 1.5rem;
+    }
+    @media (min-width: 760px) {
+        .videos {
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+
+    /* ---------- Contacto ---------- */
+    .h2-sm {
+        margin-bottom: 0.75rem;
+        font-size: clamp(1.5rem, 3.5vw, 2.1rem);
+    }
+    .place {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        margin: 0 0 2rem;
         color: var(--brand-muted);
         font-size: 0.9rem;
+    }
+    .place svg {
+        width: 1rem;
+        height: 1rem;
+        color: var(--brand-accent);
+    }
+    .collab {
+        display: grid;
+        gap: 2rem;
+        border: 1px solid var(--brand-border);
+        border-radius: 24px;
+        background: var(--brand-surface);
+        padding: clamp(1.75rem, 5vw, 3.5rem);
+    }
+    .figures {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+        margin: 0;
+        border-top: 1px solid var(--brand-border);
+        padding: 1.75rem 0 0;
+        list-style: none;
+    }
+    .figures li {
+        display: grid;
+    }
+    .figures strong {
+        font-size: clamp(1.5rem, 4.5vw, 2rem);
+        font-weight: 800;
+        line-height: 1.05;
+        letter-spacing: -0.03em;
+    }
+    @media (min-width: 900px) {
+        .collab {
+            grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+            align-items: center;
+            gap: 3.5rem;
+        }
+        /* A la derecha, una cifra encima de otra, separadas del contenido por una línea vertical */
+        .figures {
+            grid-template-columns: 1fr;
+            gap: 2rem;
+            border-top: 0;
+            border-left: 1px solid var(--brand-border);
+            padding: 0.5rem 0 0.5rem 3.5rem;
+        }
+        .figures strong {
+            font-size: clamp(2rem, 3vw, 2.5rem);
+        }
+    }
+    .figures span {
+        color: var(--brand-muted);
+        font-size: 0.85rem;
+    }
+    .cta {
+        display: inline-block;
+        max-width: 100%;
+        overflow-wrap: anywhere;
+        border-radius: 999px;
+        background: var(--brand-fg);
+        color: var(--brand-bg);
+        padding: 0.8rem 1.4rem;
+        font-weight: 700;
+        text-decoration: none;
+        transition: background 0.3s;
+    }
+    .cta:hover {
+        background: var(--brand-accent);
+        color: #fff;
     }
 </style>

@@ -5,6 +5,9 @@ name: Publicar en GitHub Pages
 on:
   push:
     branches: [main]
+  # Cada día a las 6:00 (UTC) se vuelve a compilar para actualizar las cifras de las redes
+  schedule:
+    - cron: '0 6 * * *'
   workflow_dispatch:
 
 permissions:
