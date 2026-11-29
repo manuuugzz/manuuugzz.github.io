@@ -1,0 +1,30 @@
+# Dependencias
+node_modules/
+.pnpm-store/
+
+# Build
+dist/
+.astro/
+.output/
+.vite/
+
+# Entorno: nunca subir claves
+.env
+.env.*
+!.env.example
+
+# Plataformas
+.vercel
+
+# Editores y SO
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
